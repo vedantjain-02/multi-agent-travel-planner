@@ -1,0 +1,222 @@
+# ✈️ TripAI - Multi-Agent Travel Planner
+
+TripAI is an AI-powered travel planning application that uses multiple specialized AI agents to create personalized travel plans based on a user's destination, budget, and trip duration.
+
+The system uses a LangGraph workflow to coordinate different AI agents for destinations, food recommendations, budget planning, and itinerary generation.
+
+---
+
+## 🚀 Features
+
+- 🤖 Multi-Agent AI Travel Planner
+- 📍 Destination & attraction recommendations
+- 🍛 Local food recommendations
+- 💰 Budget planning
+- 🗓️ Day-wise travel itinerary
+- 🖼️ Destination and food images
+- 🧠 LangGraph agent orchestration
+- ⚡ FastAPI backend
+- 🎨 Modern responsive frontend
+- 🔄 Real-time communication between frontend and backend
+
+---
+
+## 🏗️ Architecture
+
+```text
+                         TripAI
+                           │
+                           ▼
+                    FastAPI Backend
+                           │
+                           ▼
+                       LangGraph
+                           │
+          ┌────────────────┼────────────────┐
+          ▼                ▼                ▼
+   Destination Agent   Food Agent     Budget Agent
+          │                │                │
+          └────────────────┼────────────────┘
+                           ▼
+                    Itinerary Agent
+                           │
+                           ▼
+                    Complete Trip Plan
+                           │
+                           ▼
+                    Next.js Frontend
+🧠 AI Agents
+📍 Destination Agent
+
+Recommends important attractions and places to visit in the selected city.
+
+🍛 Food Agent
+
+Provides famous local dishes, street food, restaurants, and food experiences.
+
+💰 Budget Agent
+
+Creates an estimated travel budget based on the user's budget and trip duration.
+
+🗓️ Itinerary Agent
+
+Combines the information from the other agents and generates a day-wise travel itinerary.
+
+🛠️ Tech Stack
+Frontend
+Next.js
+React
+TypeScript
+Tailwind CSS
+Backend
+Python
+FastAPI
+LangChain
+LangGraph
+AI
+Groq / LLM API
+📁 Project Structure
+Multi-Agent-Travel-Planner/
+│
+├── backend/
+│   ├── agents/
+│   │   ├── destination_agent.py
+│   │   ├── food_agent.py
+│   │   ├── budget_agent.py
+│   │   └── itinerary_agent.py
+│   │
+│   ├── graph/
+│   │   └── travel_graph.py
+│   │
+│   ├── main.py
+│   └── schemas.py
+│
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   ├── lib/
+│   └── ...
+│
+├── .gitignore
+├── README.md
+└── LICENSE
+⚙️ Installation & Setup
+1. Clone the Repository
+git clone https://github.com/vedantjain-02/multi-agent-travel-planner.git
+cd multi-agent-travel-planner
+🔧 Backend Setup
+
+Create a Python virtual environment:
+
+python -m venv env
+
+Activate it on Windows:
+
+env\Scripts\activate
+
+Install the required packages:
+
+pip install -r requirements.txt
+Environment Variables
+
+Create a .env file inside the backend/project environment as required by the application.
+
+Example:
+
+GROQ_API_KEY=your_api_key_here
+
+Never commit your API key to GitHub.
+
+▶️ Run the Backend
+
+From the project directory:
+
+uvicorn backend.main:app --reload
+
+Backend:
+
+http://127.0.0.1:8000
+
+FastAPI Swagger documentation:
+
+http://127.0.0.1:8000/docs
+🎨 Frontend Setup
+
+Open another terminal:
+
+cd frontend
+
+Install dependencies:
+
+npm install
+
+Start the development server:
+
+npm run dev
+
+The frontend will normally be available at:
+
+http://localhost:3000
+🔌 API
+Generate Travel Plan
+POST /generate-trip
+Request
+{
+  "city": "Udaipur",
+  "budget": 15000,
+  "days": 5
+}
+Response
+{
+  "city": "Udaipur",
+  "budget": 15000,
+  "days": 5,
+  "destinations": "...",
+  "food": "...",
+  "budget_plan": "...",
+  "itinerary": "..."
+}
+🔄 Travel Planning Workflow
+User Input
+    │
+    ▼
+City + Budget + Days
+    │
+    ▼
+Destination Agent
+    │
+    ▼
+Food Agent
+    │
+    ▼
+Budget Agent
+    │
+    ▼
+Itinerary Agent
+    │
+    ▼
+Personalized Travel Plan
+🔐 Security
+
+API keys and environment variables should never be committed to the repository.
+
+Make sure .env is included in .gitignore.
+
+Use environment variables for API credentials.
+
+🔮 Future Improvements
+🏨 Hotel recommendations
+✈️ Flight information
+🗺️ Google Maps integration
+🌦️ Weather information
+💵 Real-time travel prices
+👤 User authentication
+💾 Save and manage trips
+📄 Export itinerary as PDF
+🌐 Deploy the application online
+👨‍💻 Author
+
+Vedant Jain
+
+GitHub:
+https://github.com/vedantjain-02
