@@ -15,7 +15,7 @@ class DestinationAgent:
             raise ValueError("GROQ_API_KEY is not configured")
 
         self.llm = ChatOpenAI(
-            model="llama-3.1-8b-instant",
+            model="openai/gpt-oss-120b",
             temperature=0.4,
             api_key=api_key,
             base_url="https://api.groq.com/openai/v1",
