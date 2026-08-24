@@ -1,7 +1,12 @@
-from fastapi import FastAPI
-from schemas import TravelRequest
-from graph.travel_graph import travel_graph
+import logging
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
+from config import groq_configuration_error
+from schemas import TravelRequest
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Multi-Agent Travel Planner",
@@ -27,16 +32,30 @@ def root():
 
 @app.post("/generate-trip")
 def generate_trip(request: TravelRequest):
+    try:
+        from graph.travel_graph import travel_graph
 
-    result = travel_graph.invoke({
-        "city": request.city,
-        "budget": request.budget,
-        "days": request.days,
-        "destinations": "",
-        "food": "",
-        "budget_plan": "",
-        "itinerary": "",
-    })
+        result = travel_graph.invoke({
+            "city": request.city,
+            "budget": request.budget,
+            "days": request.days,
+            "destinations": "",
+            "food": "",
+            "budget_plan": "",
+            "itinerary": "",
+        })
+    except ValueError as exc:
+        logger.exception("Travel graph configuration error")
+        raise HTTPException(
+            status_code=503,
+            detail=groq_configuration_error(),
+        ) from exc
+    except Exception as exc:
+        logger.exception("Travel graph execution failed")
+        raise HTTPException(
+            status_code=502,
+            detail="The AI provider could not generate the travel plan. Please try again.",
+        ) from exc
 
     return {
         "city": result["city"],

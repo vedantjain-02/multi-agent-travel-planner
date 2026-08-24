@@ -1,20 +1,10 @@
-import os
-
-from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
-
-load_dotenv()
+from config import create_groq_llm
 
 
 class BudgetAgent:
 
     def __init__(self):
-        self.llm = ChatOpenAI(
-            model="llama-3.3-70b-versatile",
-            temperature=0.3,
-            api_key=os.getenv("GROQ_API_KEY"),
-            base_url="https://api.groq.com/openai/v1",
-        )
+        self.llm = create_groq_llm(temperature=0.3)
 
     def run(self, budget: float, days: int) -> str:
 
