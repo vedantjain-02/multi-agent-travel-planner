@@ -57,7 +57,10 @@ function stripMarkdown(line: string): string {
 }
 
 function splitIntoDays(content: string): SplitResult {
-  const lines = content.split(/\r?\n/);
+  const lines = content
+    .replace(/\\([|*_])/g, "$1")
+    .replace(/<br\s*\/?>(?=\S)/gi, "\n")
+    .split(/\r?\n/);
   const days: Day[] = [];
   let summary = "";
   let inSummary = false;

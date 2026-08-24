@@ -51,13 +51,20 @@ export function stripIndent(content: string): string {
     .join("\n");
 }
 
+function normalizeStructuredMarkdown(content: string): string {
+  return content
+    .replace(/\\([|*_])/g, "$1")
+    .replace(/<br\s*\/?>(?=\S)/gi, "\n")
+    .replace(/\r\n/g, "\n");
+}
+
 const DESTINATION_ITEM_PATTERN = /^\s*\d+[.)]\s+(.+)$/;
 const BOLD_NAME_PATTERN = /\*\*(.+?)\*\*\s*(.*)$/;
 const FIELD_PATTERN =
   /^\s*[*+•-]*\s*(Short description|Description|Why it's worth visiting|Why visit|Recommended visiting time|Visiting time)\s*[:：]\s*(.*)$/i;
 
 export function parseDestinations(content: string): DestinationsData {
-  const lines = content.split(/\r?\n/);
+  const lines = normalizeStructuredMarkdown(content).split("\n");
   const destinations: Destination[] = [];
   const intro: string[] = [];
   let current: Destination | null = null;
@@ -120,7 +127,7 @@ const FOOD_PRICE_PATTERN = /\(Approx\.?\s*price\s*range\s*[:：]?\s*([^)]+)\)/i;
 const FOOD_KNOWN_FOR_PATTERN = /(?:Known|Famous)\s+for\s+([^.()]+)/i;
 
 export function parseFood(content: string): FoodData {
-  const lines = content.split(/\r?\n/);
+  const lines = normalizeStructuredMarkdown(content).split("\n");
   const sections: { name: string; items: FoodItem[] }[] = [];
   const items: FoodItem[] = [];
   const intro: string[] = [];
@@ -235,7 +242,7 @@ export function parseAmount(raw: string): number | null {
 }
 
 export function parseBudget(content: string): BudgetData {
-  const lines = content.split(/\r?\n/);
+  const lines = normalizeStructuredMarkdown(content).split("\n");
   const categories: BudgetCategory[] = [];
   const intro: string[] = [];
   const closing: string[] = [];
