@@ -36,8 +36,14 @@ Also provide:
 
 Important:
 - Keep the total estimated expenditure within the user's budget.
-- Use Indian Rupees.
+- Use Indian Rupees and show every amount as a concrete number.
+- Choose exactly one canonical total estimated expenditure.
+- Make the five category totals add up exactly to that canonical total.
+- Calculate remaining budget as total budget minus canonical total expenditure.
+- Calculate approximate daily spending as canonical total expenditure divided by the trip duration.
+- Repeat the same canonical figures consistently; do not provide alternative totals or ranges.
 - Make the plan practical for a normal tourist.
+- Format the result with Markdown headings and a table when useful.
 """
 
         response = self.llm.invoke(prompt)

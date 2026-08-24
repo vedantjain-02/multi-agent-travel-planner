@@ -1,5 +1,6 @@
 import type { Components } from "react-markdown";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 type AITextProps = {
   content: string;
@@ -74,12 +75,38 @@ const components: Components = {
       {children}
     </blockquote>
   ),
+  table: ({ children }) => (
+    <div className="max-w-full overflow-x-auto rounded-lg border border-stone-200">
+      <table className="min-w-full border-collapse text-left text-sm">{children}</table>
+    </div>
+  ),
+  thead: ({ children }) => <thead className="bg-stone-100">{children}</thead>,
+  th: ({ children }) => (
+    <th className="whitespace-nowrap border-b border-stone-200 px-3 py-2 font-semibold text-stone-900">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className="border-b border-stone-100 px-3 py-2 align-top text-stone-700 last:border-b-0">
+      {children}
+    </td>
+  ),
 };
+
+function normalizeMarkdown(content: string) {
+  return content
+    .replace(/\\([|*_])/g, "$1")
+    .replace(/<br\s*\/?>(?=\S)/gi, "\n")
+    .replace(/\r\n/g, "\n")
+    .trim();
+}
 
 export default function AIText({ content, className = "" }: AITextProps) {
   return (
     <div className={`space-y-4 ${className}`}>
-      <ReactMarkdown components={components}>{content}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+        {normalizeMarkdown(content)}
+      </ReactMarkdown>
     </div>
   );
 }

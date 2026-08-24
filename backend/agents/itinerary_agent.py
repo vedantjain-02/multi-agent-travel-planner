@@ -56,8 +56,12 @@ Important rules:
 5. Keep the itinerary realistic and comfortable.
 6. Use Indian Rupees.
 7. End with a short overall trip summary.
+8. Treat the BUDGET AGENT figures as canonical.
+9. Repeat the budget agent's canonical total expenditure, remaining budget, and daily spending figures exactly.
+10. Do not invent a different total, remaining amount, daily amount, or conflicting category totals.
+11. Ensure the sum of daily spending does not exceed the canonical total expenditure.
 
-Return a clean and well-structured itinerary.
+Return a clean and well-structured itinerary using Markdown headings, lists, and tables when useful.
 """
 
         response = self.llm.invoke(prompt)
