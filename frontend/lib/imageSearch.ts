@@ -5,6 +5,12 @@ type CommonsPage = {
   imageinfo?: { thumburl?: string; url?: string }[];
 };
 
+type ImageCandidate = {
+  url: string;
+  title: string;
+  score: number;
+};
+
 type CommonsResponse = {
   query?: {
     pages?: Record<string, CommonsPage>;
@@ -89,15 +95,43 @@ function penalize(): void {
 
 const resolvedCache = new Map<string, string | null>();
 const inflightCache = new Map<string, Promise<string | null>>();
+const usedImageUrls = new Set<string>();
 
 const BAD_TITLE_PATTERN =
   /map|plan|diagram|locator|logo|icon|flag|coat of arms|schema|layout|drawing|video|webm|ogg|audio/i;
 
 const BITMAP_EXTENSION_PATTERN = /\.(jpe?g|png|webp|tif+?f?)$/i;
+const GENERIC_ASSET_PATTERN =
+  /panorama|collage|montage|collection|thumbnail|screenshot|background|skyline|street view|aerial|commons logo/i;
+
+function normalizeSearchText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/\.[a-z0-9]+$/i, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
 
 function isRelevantTitle(title: string | undefined): boolean {
   if (!title) return false;
-  return BITMAP_EXTENSION_PATTERN.test(title) && !BAD_TITLE_PATTERN.test(title);
+  return (
+    BITMAP_EXTENSION_PATTERN.test(title) &&
+    !BAD_TITLE_PATTERN.test(title) &&
+    !GENERIC_ASSET_PATTERN.test(title)
+  );
+}
+
+function scoreCandidate(title: string, query: string): number {
+  const candidate = normalizeSearchText(title);
+  const terms = normalizeSearchText(query)
+    .split(" ")
+    .filter((term) => term.length > 2 && !["india", "the"].includes(term));
+
+  return terms.reduce((score, term) => {
+    if (candidate === term) return score + 8;
+    if (candidate.includes(term)) return score + 3;
+    return score;
+  }, 0);
 }
 
 function toThumbUrl(url: string, width = 800): string {
@@ -164,19 +198,28 @@ async function fetchFromWikimedia(query: string): Promise<FetchResult> {
     const data = (await response.json()) as CommonsResponse;
     const pages = data.query?.pages ?? {};
 
-    const candidate = Object.values(pages).find(
-      (page) => isRelevantTitle(page.title) && Boolean(page.imageinfo?.[0]),
-    );
+    const candidates: ImageCandidate[] = Object.values(pages)
+      .filter((page) => isRelevantTitle(page.title) && Boolean(page.imageinfo?.[0]))
+      .map((page) => {
+        const imageInfo = page.imageinfo?.[0];
+        const url = imageInfo?.thumburl ?? toThumbUrl(imageInfo?.url ?? "");
+        return {
+          url,
+          title: page.title ?? "",
+          score: scoreCandidate(page.title ?? "", query),
+        };
+      })
+      .filter((candidate) => Boolean(candidate.url))
+      .sort((a, b) => b.score - a.score);
 
-    const imageInfo = candidate?.imageinfo?.[0];
+    const candidate = candidates.find((item) => !usedImageUrls.has(item.url));
 
-    if (!imageInfo) {
+    if (!candidate) {
       return { url: null, retryable: false };
     }
 
-    const thumbUrl = imageInfo.thumburl ?? toThumbUrl(imageInfo.url ?? "");
-
-    return { url: thumbUrl || null, retryable: false };
+    usedImageUrls.add(candidate.url);
+    return { url: candidate.url, retryable: false };
   } catch {
     return { url: null, retryable: true };
   } finally {
@@ -213,7 +256,8 @@ export async function searchImage(
   const key = buildImageQuery(placeName, city).trim().toLowerCase();
 
   if (resolvedCache.has(key)) {
-    return resolvedCache.get(key) ?? null;
+    const cached = resolvedCache.get(key) ?? null;
+    if (!cached || !usedImageUrls.has(cached)) return cached;
   }
 
   if (inflightCache.has(key)) {
@@ -228,7 +272,10 @@ export async function searchImage(
 
       if (resolvedCache.has(candidateKey)) {
         const cached = resolvedCache.get(candidateKey) ?? null;
-        if (cached) return cached;
+        if (cached && !usedImageUrls.has(cached)) {
+          usedImageUrls.add(cached);
+          return cached;
+        }
         continue;
       }
 

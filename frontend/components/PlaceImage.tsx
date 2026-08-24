@@ -33,6 +33,7 @@ export default function PlaceImage({
         setSrc(result);
         setStatus("loaded");
       } else {
+        setSrc(null);
         setStatus("error");
       }
     });
@@ -54,7 +55,10 @@ export default function PlaceImage({
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover"
-          onError={() => setStatus("error")}
+          onError={() => {
+            setSrc(null);
+            setStatus("error");
+          }}
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 to-indigo-50 p-4 text-center">
